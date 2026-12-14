@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sellyvisualizer · Kitchen</title>
+    <link rel="stylesheet" href="visualizer.css" />
+    <script src="preview.js" defer></script>
+    <script src="panels.js" defer></script>
+  </head>
+  <body>
+    <main class="visualizer">
+      <div class="stage">
+        <canvas
+          width="1440"
+          height="960"
+          role="img"
+          aria-label="Window Kitchen preview"
+          >Use the cabinet finish controls to change a finish.</canvas
+        >
+      </div>
+      <div class="workspace">
+        <header class="brand">
+          <button class="grip" type="button" aria-label="Move brand panel">
+            <span class="wordmark">SellyVisualizer</span>
+          </button>
+          <h1>Kitchen Visualizer</h1>
+        </header>
+
+        <nav class="glass kitchens" aria-labelledby="kitchens-title">
+          <h2 id="kitchens-title">
+            <button class="grip" type="button" aria-label="Move kitchens panel">
+              <span>Kitchens</span>
+            </button>
+          </h2>
+          <div class="room-options">
+            <button
+              type="button"
+              class="room-option"
+              data-room="window"
+              aria-pressed="true"
+            >
+              <img
+                src="assets/window-thumb.webp"
+                width="240"
+                height="160"
+                alt=""
+              />
+              <span>Window Kitchen</span>
+            </button>
+            <button
+              type="button"
+              class="room-option"
+              data-room="front"
+              aria-pressed="false"
+            >
+              <img
+                src="assets/front-thumb.webp"
+                width="240"
+                height="160"
+                alt=""
+              />
+              <span>Front Kitchen</span>
+            </button>
+          </div>
+          <button type="button" class="zoom" aria-label="Zoom kitchen" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6M7 10h6" />
+              <path class="plus" d="M10 7v6" />
+            </svg>
+            <span>Zoom</span>
+          </button>
+        </nav>
+
+        <aside class="glass materials" aria-labelledby="materials-title">
+          <div class="panel-heading">
+            <h2 id="materials-title">
+              <button
+                class="grip"
+                type="button"
+                aria-label="Move cabinet finish panel"
+              >
+                <span>Cabinet finish</span>
+              </button>
+            </h2>
+            <button
+              type="button"
+              class="paint"
+              aria-pressed="false"
+              title="Paint individual cupboards"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path d="m3 12 9-9 8 8-9 9a2 2 0 0 1-3 0l-5-5a2 2 0 0 1 0-3Z" />
+                <path d="M4 11h16M4 2l8 8" />
+                <path
+                  d="M21 15s-2 2.8-2 4a2 2 0 0 0 4 0c0-1.2-2-4-2-4Z"
+                  fill="currentColor"
+                  stroke="none"
+                />
+              </svg>
+              Paint
+            </button>
+          </div>
+          <div class="zones" role="group" aria-label="Cabinet zone">
+            <button
+              type="button"
+              data-zone="upper"
+              aria-pressed="true"
+              aria-controls="fronts"
+              aria-expanded="false"
+            >
+              Upper cabinets
+            </button>
+            <button
+              type="button"
+              data-zone="lower"
+              aria-pressed="false"
+              aria-controls="fronts"
+              aria-expanded="false"
+            >
+              Lower cabinets
+            </button>
+          </div>
+          <div id="fronts" role="group" hidden></div>
+          <div class="finishes" role="group" aria-label="Finishes">
+            <button type="button" data-finish="white" aria-pressed="true">
+              <span class="swatch white" aria-hidden="true"></span>Warm White
+            </button>
+            <button type="button" data-finish="oak" aria-pressed="false">
+              <span class="swatch oak" aria-hidden="true"></span>Natural Oak
+            </button>
+            <button type="button" data-finish="charcoal" aria-pressed="false">
+              <span class="swatch charcoal" aria-hidden="true"></span>Charcoal
+            </button>
+          </div>
+          <div class="panel-footer">
+            <p id="status" role="status">Loading preview…</p>
+            <button type="button" class="undo" hidden disabled>Undo</button>
+            <button type="button" class="reset">Reset kitchen</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>
