@@ -211,7 +211,8 @@ function makeOption(index) {
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.index = index === null ? 'all' : index;
-  button.textContent = index === null ? 'All' : index + 1;
+  button.textContent = index === null ? 'All' : '';
+  button.setAttribute('aria-label', index === null ? 'All cabinets' : targetName(index));
   button.onclick = () => {
     selected = index;
     focusFront(rooms[room][zone].flat()[index]);
