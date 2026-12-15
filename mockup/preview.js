@@ -68,6 +68,11 @@ const images = new Map();
 const canvas = document.querySelector('canvas');
 const stage = document.querySelector('.stage');
 const zoomButton = document.querySelector('.zoom');
+const visualizer = document.querySelector('.visualizer');
+const fullViewButton = document.querySelector('.full-view');
+const downloadButton = document.querySelector('.download-view');
+const downloadStatus = document.querySelector('.download-status');
+let renderedImage;
 const context = canvas.getContext('2d');
 const status = document.querySelector('#status');
 const workspace = document.querySelector('.workspace');
@@ -138,12 +143,12 @@ function paintRow(row) {
   }
 }
 
-function drawScene(image) {
+function drawScene(image, showSelection = true) {
   context.drawImage(image, 0, 0);
   paintRow('upper');
   paintRow('lower');
   const target = rooms[room][zone].flat()[selected];
-  if (target && !menu.hidden && !painting) {
+  if (showSelection && target && !menu.hidden && !painting) {
     context.save();
     context.strokeStyle = '#342b2299';
     context.lineWidth = 5;
@@ -174,6 +179,50 @@ function setZoom(enabled) {
 }
 
 zoomButton.onclick = () => setZoom(!stage.classList.contains('zoomed'));
+
+function setFullView(enabled) {
+  visualizer.classList.toggle('full-view-active', enabled);
+  workspace.inert = enabled;
+  fullViewButton.setAttribute('aria-pressed', enabled);
+  const label = enabled ? 'Exit full screen' : 'Full screen';
+  fullViewButton.setAttribute('aria-label', label);
+  fullViewButton.title = label;
+  fullViewButton.focus();
+  render();
+}
+
+fullViewButton.onclick = () => setFullView(!visualizer.classList.contains('full-view-active'));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && visualizer.classList.contains('full-view-active')) {
+    setFullView(false);
+  }
+});
+
+downloadButton.onclick = () => {
+  const filename = 'sellyvisualizer-' + canvas.dataset.room + '-kitchen.png';
+  downloadStatus.textContent = '';
+  try {
+    drawScene(renderedImage, false);
+    canvas.toBlob(blob => {
+      if (!blob) {
+        downloadStatus.textContent = 'Could not prepare the image. Please try again.';
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/png');
+  } catch {
+    downloadStatus.textContent = 'Could not prepare the image. Please try again.';
+  } finally {
+    drawScene(renderedImage, !visualizer.classList.contains('full-view-active'));
+  }
+};
 
 function fitLayout() {
   const tallPreview = stage.clientHeight > stage.clientWidth * 0.8;
@@ -270,6 +319,7 @@ function updateControls() {
 
 async function render() {
   const version = ++renderVersion;
+  downloadButton.disabled = true;
   const description = updateControls();
   if (canvas.dataset.room !== room) status.textContent = 'Loading preview…';
   try {
@@ -280,7 +330,9 @@ async function render() {
       document.querySelector('.visualizer').style.setProperty('--backdrop', 'url("' + image.src + '")');
     }
     canvas.setAttribute('aria-label', rooms[room].name + ' preview');
-    drawScene(image);
+    renderedImage = image;
+    drawScene(image, !visualizer.classList.contains('full-view-active'));
+    downloadButton.disabled = false;
     status.textContent = description;
   } catch {
     if (version !== renderVersion) return;
@@ -358,6 +410,7 @@ document.querySelector('.reset').onclick = () => {
 };
 
 function frontAtPointer(event) {
+  if (visualizer.classList.contains('full-view-active')) return;
   if (canvas.dataset.room !== room) return;
   const bounds = canvas.getBoundingClientRect();
   const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
